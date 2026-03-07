@@ -15,11 +15,6 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
-// KEEP ALIVE ROUTE (for ping services)
-app.get('/', (req, res) => {
-  res.send('Server Alive');
-});
-
 // Initialize Firebase Admin SDK
 admin.initializeApp({
   credential: admin.credential.cert({
@@ -51,14 +46,17 @@ app.post('/api/stream/token', async (req, res) => {
       });
     }
 
+    // Verify Firebase token
     const decodedToken = await admin.auth().verifyIdToken(firebaseToken);
-
+    
+    // Check if the userId matches the Firebase UID
     if (decodedToken.uid !== userId) {
       return res.status(403).json({
         error: 'User ID does not match Firebase token',
       });
     }
 
+    // Generate Stream Chat token
     const streamToken = serverClient.createToken(userId);
 
     res.json({
@@ -86,14 +84,16 @@ app.post('/api/stream/user', async (req, res) => {
       });
     }
 
+    // Verify Firebase token
     const decodedToken = await admin.auth().verifyIdToken(firebaseToken);
-
+    
     if (decodedToken.uid !== userId) {
       return res.status(403).json({
         error: 'User ID does not match Firebase token',
       });
     }
 
+    // Upsert user in Stream Chat
     const userData = {
       id: userId,
       name: name || decodedToken.name || 'User',
@@ -128,8 +128,10 @@ app.post('/api/stream/check-username', async (req, res) => {
       });
     }
 
+    // Verify Firebase token
     await admin.auth().verifyIdToken(firebaseToken);
 
+    // Query users with the same username
     const filter = {
       'extraData.username': username,
       id: { $ne: currentUserId },
@@ -150,7 +152,7 @@ app.post('/api/stream/check-username', async (req, res) => {
   }
 });
 
-// Upload image endpoint
+// Upload image endpoint (optional - you can use Firebase Storage or AWS S3)
 app.post('/api/upload/image', async (req, res) => {
   try {
     const { firebaseToken, imageBase64 } = req.body;
@@ -161,8 +163,12 @@ app.post('/api/upload/image', async (req, res) => {
       });
     }
 
+    // Verify Firebase token
     await admin.auth().verifyIdToken(firebaseToken);
 
+    // Here you would upload to your CDN (Firebase Storage, AWS S3, Cloudinary, etc.)
+    // For now, return a placeholder
+    
     res.json({
       success: true,
       message: 'Image upload endpoint - implement your CDN upload here',

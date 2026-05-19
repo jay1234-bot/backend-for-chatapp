@@ -4,7 +4,6 @@ const dotenv = require('dotenv');
 const { StreamChat } = require('stream-chat');
 const admin = require('firebase-admin');
 
-// Load environment variables
 dotenv.config();
 
 // Initialize Express app
